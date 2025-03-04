@@ -1,92 +1,157 @@
 
-## Step-by-Step Usage
+##
 
-### 1. Export Your Postman Collection
+### Batch Processing
 
-1. Open Postman
-2. Select the collection you want to export
-3. Click the three dots (⋮) next to the collection name
-4. Select "Export"
-5. Choose "Collection v2.1" format
-6. Save the JSON file to the `./collections` directory in your Postman2Burp installation
-
-### 2. Extracting Variables
-
-Extract all variables from your collection to create a profile template:
+Process multiple collections at once using shell scripting:
 
 ```bash
-python postman2burp.py --collection "your_collection.json" --extract-keys
+for collection in ./collections/*.json; do
+  python postman2burp.py --collection "$collection" --target-profile "your_profile.json"
+done
+```
+##
+
+### Custom Proxy Configuration
+
+**Combined Host:Port Format**
+
+```bash
+python postman2burp.py --collection "your_collection.json" --proxy 127.0.0.1:8888
 ```
 
-This generates a profile file in the `./profiles` directory with a UUID filename (e.g., `f1e8e5b7-dc12-4a1c-9e37-42a7df1f9ef2.json`).
+**Separate Host and Port**
 
-Edit the generated profile file and fill in the values for each variable:
+```bash
+python postman2burp.py --collection "your_collection.json" --proxy-host 127.0.0.1 --proxy-port 8888
+```
+
+**SSL Verification**
+
+Enable SSL certificate verification (disabled by default):
+
+```bash
+python postman2burp.py --collection "your_collection.json" --verify-ssl
+```
+
+**Saving requests to a log file**
+
+Save request and response details to a JSON file for later analysis:
+
+```bash
+python postman2burp.py --collection "your_collection.json" --output "results.json"
+```
+
+The output file contains an array of request/response pairs with details like:
+- URL
+- Method
+- Headers
+- Request body
+- Response status
+- Response body
+- Timing information
+
+##
+
+### Configuration Management
+
+**Saving Configuration**
+
+Save your current settings to the config file for future use:
+
+```bash
+python postman2burp.py --collection "your_collection.json" --proxy localhost:8080 --save-config
+```
+
+**Loading Configuration**
+
+The tool automatically loads settings from `config.json` if it exists. You can override specific settings with command-line arguments:
+
+```bash
+# Uses proxy from config.json but specifies a different collection
+python postman2burp.py --collection "different_collection.json"
+```
+
+## 
+
+### CI/CD Integration
+
+**Jenkins Pipeline Example**
+
+```groovy
+pipeline {
+    agent any
+    stages {
+        stage('Security Testing') {
+            steps {
+                sh '''
+                # Clone the repository
+                git clone https://github.com/darmado/postman2burp.git
+                cd postman2burp
+                
+                # Set up environment
+                python -m venv venv
+                source venv/bin/activate
+                pip install -r requirements.txt
+                
+                # Start Burp Suite in headless mode (requires Burp Suite Professional)
+                java -jar burpsuite_pro.jar --headless --project-file=project.burp &
+                sleep 10  # Wait for Burp to start
+                
+                # Run Postman2Burp
+                python postman2burp.py --collection "../api_collection.json" --proxy localhost:8080 --output "results.json"
+                
+                # Optional: Process results
+                python process_results.py results.json
+                '''
+            }
+        }
+    }
+}
+```
+##
+
+### Environment Variables
+
+Use environment variables in your profile file:
 
 ```json
 {
   "variables": {
-    "base_url": "https://api.example.com",
-    "api_key": "your-api-key-here",
-    "username": "your-username",
-    "password": "your-password"
+    "api_key": "${API_KEY}",
+    "username": "${USERNAME}",
+    "password": "${PASSWORD}"
   }
 }
 ```
 
-### 3. Start Your Proxy
+Then set these environment variables before running the tool:
 
-1. Start Burp Suite (or another proxy tool)
-2. Ensure the proxy is listening on a port (default is usually localhost:8080)
-3. Configure Burp Suite to intercept traffic as needed
-
-### 4. Running the Tool
-
-** Basic Usage
-**
 ```bash
+export API_KEY="your-api-key"
+export USERNAME="your-username"
+export PASSWORD="your-password"
 python postman2burp.py --collection "your_collection.json" --target-profile "your_profile.json"
 ```
 
-#### With Custom Proxy Settings
+**Handling Large Collections**
+
+For large collections, you can:
+
+1. Split the collection into smaller files
+2. Use the `--output` flag to save results for each run
+3. Process collections in parallel (in separate terminals)
 
 ```bash
-python postman2burp.py --collection "your_collection.json" --target-profile "your_profile.json" --proxy localhost:8080
+# Terminal 1
+python postman2burp.py --collection "part1.json" --output "results1.json"
+
+# Terminal 2
+python postman2burp.py --collection "part2.json" --output "results2.json"
 ```
-
-** Skip Proxy Check
-**
-Useful if you're sure the proxy is running:
-
-```bash
-python postman2burp.py --collection "your_collection.json" --target-profile "your_profile.json" --skip-proxy-check
-```
-
-** Save Configuration for Future Use
-**
-```bash
-python postman2burp.py --collection "your_collection.json" --target-profile "your_profile.json" --proxy localhost:8080 --save-config
-```
-
-### 5. Review Results in Burp Suite
-
-1. Open the HTTP history tab in Burp Suite
-2. You should see all the requests from your Postman collection
-3. Analyze the requests and responses for security testing
-
-## Command-Line Options
-
-```
-usage: postman2burp.py [-h] --collection COLLECTION [--target-profile ENVIRONMENT]
-                       [--extract-keys [OUTPUT_FILE]] [--proxy PROXY] 
-                       [--proxy-host PROXY_HOST] [--proxy-port PROXY_PORT]
-                       [--verify-ssl] [--skip-proxy-check] [--no-auto-detect]
-                       [--output OUTPUT] [--verbose] [--save-config]
-```
-
-For more features and options, see the [[Features|Additional Features]] guide.
 
 ## Next Steps
 
-- [[Features|Additional Features]]
 - [[Configuration]]
-- [[Troubleshooting]] 
+- [[Troubleshooting]]
+- [[Use Cases]] 
