@@ -1,7 +1,3 @@
-# Use Cases
-
-This document provides detailed examples of how Postman2Burp solves specific API security testing challenges.
-
 ## OAuth2 Flow Analysis
 
 **Problem:**  
