@@ -1,5 +1,3 @@
-# Postman2Burp Test Suite
-
 The repo contains tests for the Postman2Burp tool. The tests verify that the environment is properly set up and that the core functionality works as expected.
 
 ## Test Structure
