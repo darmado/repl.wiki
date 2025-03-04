@@ -83,10 +83,10 @@ usage: postman2burp.py [-h] --collection COLLECTION [--target-profile ENVIRONMEN
                        [--output OUTPUT] [--verbose] [--save-config]
 ```
 
-For more features and options, see the [Additional Features Guide](../Features/README.md).
+For more features and options, see the [[Features|Additional Features]] guide.
 
 ## Next Steps
 
-- [Additional Features](../Features/README.md)
-- [Configuration Options](../Configuration/README.md)
-- [Troubleshooting](../Troubleshooting/README.md) 
+- [[Features|Additional Features]]
+- [[Configuration]]
+- [[Troubleshooting]] 
